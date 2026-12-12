@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEYRAN — Digital Trust, Anti-Fraud & Cryptographic Proof Infrastructure</title>
+  <meta name="description" content="Verify authenticity in the AI era. Detect synthetic scams, audit hidden contract clauses, and generate SHA-256 cryptographic proof seals." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-mark">V</div>
+        <div>
+          <div class="brand-title">VEYRAN</div>
+          <div class="brand-sub">Veyran Industries</div>
+        </div>
+      </div>
+      <span class="badge">SHA-256 Core</span>
+    </header>
+
+    <section class="hero">
+      <div class="badge">Digital Trust Infrastructure</div>
+      <h1>Verify Truth & Seal Every Deal in the AI Era.</h1>
+      <p>Analyze synthetic fraud patterns, expose hidden clauses before signing agreements, and issue immutable SHA-256 proof certificates.</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('scamTab', this)">Threat & Scam Shield</button>
+        <button class="tab-btn" onclick="switchTab('trapTab', this)">Contract Clause Audit</button>
+        <button class="tab-btn" onclick="switchTab('proofTab', this)">Cryptographic Proof Seal</button>
+      </div>
+    </section><main id="scamTab" class="tab-section">
+      <div class="card">
+        <h2>Synthetic Fraud & Phishing Analyzer</h2>
+        <p class="card-desc">Paste any email, message, or URL to evaluate synthetic phrasing, urgency manipulation, and endpoint risks.</p>
+        <div class="field">
+          <label for="scamInput">Message, Email, or URL</label>
+          <textarea id="scamInput" rows="5" placeholder="Paste text or link for inspection..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="runScamShield()">Run Threat Analysis</button>
+
+        <div id="scamResult" class="result-box">
+          <div id="scamBanner" class="score-banner"></div>
+          <div id="scamFindings"></div>
+        </div>
+      </div>
+    </main>
+
+    <section id="trapTab" class="tab-section hidden">
+      <div class="card">
+        <h2>Contract & Terms Clause Audit</h2>
+        <p class="card-desc">Inspect Terms of Service, NDAs, or service contracts to uncover auto-renewals, IP transfers, and liability traps.</p>
+        <div class="field">
+          <label for="contractInput">Agreement or Terms Text</label>
+          <textarea id="contractInput" rows="5" placeholder="Paste legal terms or clauses here..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="runTrapDetector()">Audit Clauses</button>
+
+        <div id="trapResult" class="result-box">
+          <h3 style="font-size:15px; color:#f4f4f6; margin-bottom:12px;">Audit Findings</h3>
+          <div id="trapFindings"></div>
+        </div>
+      </div>
+    </section>    <section id="proofTab" class="tab-section hidden">
+      <div class="card">
+        <h2>Cryptographic Proof of Authenticity</h2>
+        <p class="card-desc">Generate an immutable SHA-256 timestamp digest proving authorship, original work, or exact agreement terms.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="proofAuthor">Signer Name or Entity</label>
+            <input type="text" id="proofAuthor" placeholder="e.g., Alex Morgan" />
+          </div>
+          <div class="field">
+            <label for="proofTitle">Asset or Agreement Title</label>
+            <input type="text" id="proofTitle" placeholder="e.g., Architecture Spec v1.0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="proofContent">Original Record or Terms to Seal</label>
+          <textarea id="proofContent" rows="4" placeholder="Paste the exact text or terms to lock with SHA-256..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="generateProofSeal()">Generate SHA-256 Seal</button>
+
+        <div id="proofResult" class="result-box">
+          <h3 style="font-size:15px; color:#f4f4f6; margin-bottom:8px;">Issued Proof Certificate</h3>
+          <div id="proofOutput" class="charter-text"></div>
+          <button class="btn-secondary" onclick="copyProof()">Copy Certificate</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>VEYRAN</strong> — Digital Trust Infrastructure by <strong>Veyran Industries</strong>. Client-Side Cryptographic Engine.
+    </footer>
+  </div>
+  <script src="engine.js"></script>
+</body>
+</html>
