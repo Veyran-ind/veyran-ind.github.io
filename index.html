@@ -88,6 +88,25 @@
           <button class="btn-secondary" onclick="copyProof()">Copy Certificate</button>
         </div>
       </div>
+    </section><section id="verifyTab" class="tab-section hidden">
+      <div class="card">
+        <h2>Verify a Proof Seal</h2>
+        <p class="card-desc">Check that a text has not been changed since its seal was issued. Everything happens on your device.</p>
+        <div class="field">
+          <label for="verifyCert">Seal Certificate</label>
+          <textarea id="verifyCert" rows="6" placeholder="Paste the full certificate here..."></textarea>
+        </div>
+        <div class="field">
+          <label for="verifyText">Original Text</label>
+          <textarea id="verifyText" rows="4" placeholder="Paste the exact original text..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="verifySeal()">Verify Seal</button>
+
+        <div id="verifyResult" class="result-box">
+          <div id="verifyBanner" class="score-banner"></div>
+          <div id="verifyFindings"></div>
+        </div>
+      </div>
     </section>
 
     <footer>
