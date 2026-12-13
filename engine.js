@@ -124,3 +124,142 @@ function copyProof() {
     alert("Cryptographic Proof Certificate copied.");
   });
 }
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const SCAM_RULES = [
+  { weight: 20, title: 'URGENCY / PRESSURE', why: 'Scammers create deadlines so you act before you think.',
+    words: ['urgent','immediately','act now','final warning','within 24 hours','last chance','account will be closed','account locked','suspended','expires today','verify now'] },
+  { weight: 35, title: 'ASKS FOR SENSITIVE DATA', why: 'Real companies never ask for passwords, codes or seed phrases by message.',
+    words: ['password','otp','verification code','one-time code','seed phrase','recovery phrase','private key','pin number','cvv','card number','bank login','social security','ssn','routing number'] },
+  { weight: 35, title: 'UNUSUAL PAYMENT OR UPFRONT FEE', why: 'Gift cards, crypto and wire transfers are almost impossible to reverse. Upfront fees are a classic advance-fee scam.',
+    words: ['gift card','wire transfer','western union','moneygram','bitcoin','usdt','crypto','upfront fee','processing fee','registration fee','pay a fee','send money','cash app'] },
+  { weight: 30, title: 'PRIZE / LOTTERY / INHERITANCE', why: 'You cannot win a contest you never entered.',
+    words: ['you have won','you won','lottery','claim your prize','congratulations','inheritance','unclaimed funds','beneficiary','free gift','selected winner'] },
+  { weight: 25, title: 'TOO-GOOD-TO-BE-TRUE JOB OFFER', why: 'Fake jobs promise high pay for little work, then ask for fees or bank details.',
+    words: ['work from home','no experience needed','easy money','guaranteed income','be your own boss','part-time job offer','earn $','per day'] },
+  { weight: 20, title: 'SECRECY', why: 'Scammers ask you to stay quiet so nobody can warn you.',
+    words: ["do not tell anyone","don't tell anyone",'keep this confidential','keep it secret','do not share this with'] },
+  { weight: 15, title: 'MOVES YOU TO ANOTHER APP', why: 'Chats are moved to WhatsApp or Telegram where there is less protection.',
+    words: ['whatsapp me','contact me on whatsapp','move to whatsapp','telegram','chat on signal','text me on'] },
+  { weight: 30, title: 'OVERPAYMENT / FAKE CHEQUE', why: 'They "overpay" and ask you to send the difference back. The cheque later bounces and you lose the money.',
+    words: ['overpaid','overpayment','send back the difference','refund the difference','cheque','certified check'] },
+  { weight: 15, title: 'GENERIC GREETING', why: 'Mass-sent scams rarely use your real name.',
+    words: ['dear customer','dear valued customer','dear user','dear sir/madam','dear account holder','greetings of the day','dear beneficiary'] }
+];const SHORTENERS = ['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','cutt.ly','rb.gy','shorturl.at','ow.ly','buff.ly','tiny.cc'];
+const RISKY_TLDS = ['.zip','.mov','.xyz','.top','.click','.work','.support','.rest','.gq','.tk','.ml','.cf','.ga','.icu','.cyou','.monster'];
+const BRANDS = ['paypal','apple','microsoft','google','amazon','netflix','facebook','instagram','whatsapp','binance','coinbase','metamask','dhl','fedex','visa','mastercard','telegram','tiktok'];
+
+function analyzeUrl(raw) {
+  const out = [];
+  let u;
+  try { u = new URL(raw.replace(/[),.;]+$/, '')); } catch (e) { return out; }
+  const host = u.hostname.toLowerCase();
+  const labels = host.split('.');
+  const add = (pts, title, why) => out.push({ pts: pts, title: title, why: why, ref: 'Link: ' + host });
+
+  if (u.protocol === 'http:') add(10, 'NOT ENCRYPTED (HTTP)', 'This link does not use HTTPS, so what you type could be intercepted.');
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) add(30, 'IP ADDRESS INSTEAD OF A NAME', 'Real services use a domain name, not a raw IP address.');
+  if (SHORTENERS.indexOf(host) !== -1) add(20, 'SHORTENED LINK', 'You cannot see where it really goes. Expand it with a link checker before opening.');
+  if (host.indexOf('xn--') !== -1) add(30, 'LOOK-ALIKE LETTERS (PUNYCODE)', 'The domain may use foreign letters that look like English ones.');
+  if (u.username || raw.indexOf('@') !== -1) add(30, '"@" TRICK IN LINK', 'The browser ignores everything before the @. The real site is after it.');
+  if (labels.length > 4) add(15, 'TOO MANY SUBDOMAINS', 'Long chains like login.bank.secure.example.com hide the real domain.');
+  if ((host.match(/-/g) || []).length >= 2) add(10, 'MANY HYPHENS', 'Fake domains often chain words together with hyphens.');
+  if (RISKY_TLDS.some(t => host.endsWith(t))) add(15, 'RISKY DOMAIN ENDING', 'This ending is often used for throwaway scam sites.');
+
+  const second = labels[labels.length - 2] || '';
+  const third = labels[labels.length - 3] || '';
+  const brand = BRANDS.find(b => host.indexOf(b) !== -1);
+  if (brand && second !== brand && !(second.length <= 3 && third === brand)) {
+    add(30, 'BRAND NAME ON A DIFFERENT DOMAIN', 'The link mentions "' + brand + '" but does not belong to it.');
+  }
+  const fixed = host.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/5/g, 's');
+  const fake = BRANDS.find(b => fixed.indexOf(b) !== -1 && host.indexOf(b) === -1);
+  if (fake) add(35, 'LOOK-ALIKE SPELLING', 'The domain imitates "' + fake + '" using numbers instead of letters.');
+  return out;
+}function runScamShield() {
+  const text = document.getElementById('scamInput').value.trim().slice(0, 20000);
+  if (!text) { alert("Please paste a message, email, or URL to analyze."); return; }
+
+  const lower = text.toLowerCase();
+  const findings = [];
+  let score = 0;
+
+  SCAM_RULES.forEach(r => {
+    const hits = r.words.filter(w => lower.indexOf(w) !== -1);
+    if (hits.length) {
+      const pts = Math.min(r.weight + (hits.length - 1) * 5, r.weight + 10);
+      score += pts;
+      findings.push({ pts: pts, title: r.title, why: r.why, ref: 'Matched: ' + hits.slice(0, 4).join(', ') });
+    }
+  });
+
+  let urls = text.match(/https?:\/\/[^\s<>"]+/gi) || [];
+  if (!urls.length && !/\s/.test(text) && text.indexOf('.') !== -1) urls = ['https://' + text];
+  urls.slice(0, 5).forEach(u => analyzeUrl(u).forEach(f => { score += f.pts; findings.push(f); }));
+
+  score = Math.min(score, 99);
+  const level = score >= 50 ? 'danger' : score >= 20 ? 'warn' : 'safe';
+  const label = score >= 50 ? 'HIGH RISK — LIKELY A SCAM' : score >= 20 ? 'SUSPICIOUS — VERIFY BEFORE ACTING' : 'NO COMMON SCAM SIGNS FOUND';
+
+  const banner = document.getElementById('scamBanner');
+  banner.className = 'score-banner score-' + level;
+  banner.innerHTML = '<span>THREAT INDEX</span><span>' + score + ' / 100 — ' + label + '</span>';
+
+  findings.sort((a, b) => b.pts - a.pts);
+  let html = findings.map(f =>
+    '<div class="flag-item"><strong>' + escapeHTML(f.title) + '</strong><br>' +
+    escapeHTML(f.why) + '<br><small>' + escapeHTML(f.ref) + '</small></div>'
+  ).join('');
+
+  if (level === 'safe') {
+    html += '<div class="flag-item"><strong>NOTHING OBVIOUS FOUND</strong><br>Always confirm the sender through the official website or app, not through this message.</div>';
+  } else {
+    html += '<div class="flag-item"><strong>WHAT TO DO NOW</strong><br>Do not click links, reply, or send money. Contact the company through its official website or app. If you already shared a password, change it now and turn on 2-step verification.</div>';
+  }
+  html += '<div class="flag-item"><small>This tool checks common warning signs on your own device. It cannot guarantee that a message is safe or fake.</small></div>';
+
+  document.getElementById('scamFindings').innerHTML = html;
+  document.getElementById('scamResult').classList.add('show');
+}async function generateProofSeal() {
+  const author = document.getElementById('proofAuthor').value.trim() || "Verified Signer";
+  const title = document.getElementById('proofTitle').value.trim();
+  const content = document.getElementById('proofContent').value.trim();
+
+  if (!title || !content) { alert("Please enter a document title and the exact text to seal."); return; }
+
+  const timestamp = new Date().toISOString();
+  const payload = `${author}|${title}|${content}|${timestamp}`;
+  const msgBuffer = new TextEncoder().encode(payload);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const sha256 = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+  const certificate = `====================================================
+VEYRAN INTEGRITY SEAL [SHA-256]
+====================================================
+SIGNER / ENTITY : ${author}
+DOCUMENT / DEAL : ${title}
+TEXT LENGTH     : ${content.length} characters
+TIMESTAMP (UTC) : ${timestamp}
+SHA-256 DIGEST  : ${sha256}
+----------------------------------------------------
+HOW TO USE THIS SEAL:
+This fingerprint is unique to the exact text, signer,
+title and time above. If even one character changes,
+the fingerprint will no longer match.
+KEEP the original text. Without it, the seal cannot be
+checked again.
+
+LIMITS:
+The time comes from the signer's own device clock and
+is not independently verified. This seal is an integrity
+check, not a legal signature or notarization.
+
+Issued by VEYRAN (Veyran Industries)
+https://veyran-ind.github.io
+====================================================`;
+
+  document.getElementById('proofOutput').textContent = certificate;
+  document.getElementById('proofResult').classList.add('show');
+}
