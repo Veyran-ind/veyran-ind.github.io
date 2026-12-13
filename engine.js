@@ -271,3 +271,39 @@ function showSealResult(level, head, lines) {
     lines.map(l => '<div class="flag-item">' + escapeHTML(l) + '</div>').join('');
   document.getElementById('verifyResult').classList.add('show');
 }
+async function verifySeal() {
+  const cert = document.getElementById('verifyCert').value;
+  const text = document.getElementById('verifyText').value.trim();
+  if (!cert.trim() || !text) { alert("Please paste both the certificate and the original text."); return; }
+
+  const pick = re => { const m = cert.match(re); return m ? m[1].trim() : ''; };
+  const author = pick(/SIGNER \/ ENTITY\s*:\s*(.+)/);
+  const title = pick(/DOCUMENT \/ DEAL\s*:\s*(.+)/);
+  const timestamp = pick(/TIMESTAMP(?: \(UTC\))?\s*:\s*(\S+)/);
+  const digest = pick(/SHA-256 DIGEST\s*:\s*([0-9A-Fa-f]{64})/).toUpperCase();
+
+  if (!author || !title || !timestamp || !digest) {
+    showSealResult('warn', 'CERTIFICATE NOT READABLE', ['Paste the complete certificate, including the SIGNER, DOCUMENT, TIMESTAMP and SHA-256 DIGEST lines.']);
+    return;
+  }
+
+  const payload = author + '|' + title + '|' + text + '|' + timestamp;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  const computed = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+  if (computed === digest) {
+    showSealResult('safe', 'MATCH — TEXT IS UNCHANGED', [
+      'This text produces exactly the same fingerprint as the certificate.',
+      'Signer: ' + author,
+      'Document: ' + title,
+      'Time recorded: ' + timestamp + " (from the signer's device clock, not independently verified)."
+    ]);
+  } else {
+    showSealResult('danger', 'NO MATCH — SOMETHING CHANGED', [
+      'The text, signer, title or time is different from the original, or the certificate was edited.',
+      'Check for extra spaces, missing lines or changed words.',
+      'Certificate: ' + digest,
+      'Computed: ' + computed
+    ]);
+  }
+}
