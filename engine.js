@@ -263,3 +263,11 @@ https://veyran-ind.github.io
   document.getElementById('proofOutput').textContent = certificate;
   document.getElementById('proofResult').classList.add('show');
 }
+function showSealResult(level, head, lines) {
+  const banner = document.getElementById('verifyBanner');
+  banner.className = 'score-banner score-' + level;
+  banner.innerHTML = '<span>SEAL CHECK</span><span>' + head + '</span>';
+  document.getElementById('verifyFindings').innerHTML =
+    lines.map(l => '<div class="flag-item">' + escapeHTML(l) + '</div>').join('');
+  document.getElementById('verifyResult').classList.add('show');
+}
