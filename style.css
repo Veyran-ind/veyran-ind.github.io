@@ -45,3 +45,19 @@ input:focus, select:focus, textarea:focus { border-color: var(--border-strong); 
 .charter-text { background: var(--bg); padding: 16px; border-radius: 8px; font-family: monospace; font-size: 12px; line-height: 1.6; color: var(--silver-mid); white-space: pre-wrap; border: 1px solid var(--border); margin-top: 10px; }
 footer { text-align: center; color: var(--silver-dim); font-size: 12px; letter-spacing: 0.5px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); }
 .hidden { display: none; }
+/* Prevent long hashes and seal lines from overflowing on mobile */
+pre,
+code,
+[class*="certificate"],
+[class*="seal"],
+[class*="digest"],
+[class*="hash"],
+[id*="certificate"],
+[id*="seal"],
+[id*="digest"] {
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
