@@ -307,3 +307,17 @@ async function verifySeal() {
     ]);
   }
 }
+function veyranDetectContractExtras(text) {
+  const value = String(text || "").toLowerCase();
+  const findings = [];
+
+  if (/\b(intellectual property|ip rights|transfer.*rights|assign.*rights)\b/i.test(value)) {
+    findings.push("IP_RIGHTS_TRANSFER");
+  }
+
+  if (/\b(indemnify|hold harmless|unlimited liability|not liable)\b/i.test(value)) {
+    findings.push("LIABILITY_CLAUSE");
+  }
+
+  return findings;
+}
